@@ -1,9 +1,10 @@
 package com.example.thestudents.ui.screens.profile
 
+import com.example.thestudents.ui.components.ProfileActionButton
 import android.content.res.Configuration
+import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.outlined.Edit
@@ -12,7 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,67 +43,95 @@ fun BodyProfile(
     email: String,
     reviews: List<Review>,
     selectedTab: ProfileTab,
+    followersCount: Int,
+    followingCount: Int,
+    reviewsCount: Int,
     onTabSelected: (ProfileTab) -> Unit,
     onBackClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onReviewClick: (String) -> Unit,
+    onEditReviewClick: (String) -> Unit = {},
+    onDeleteReviewClick: (String) -> Unit = {},
+    onStudentClick: (String) -> Unit = {},
+    onFollowersClick: () -> Unit = {},
+    onFollowingClick: () -> Unit = {},
     onLogoutClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    receivedReviews: List<Review> = emptyList() // para la grafica de calificaciones
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         ProfileHeader(onBackClick = onBackClick)
         LazyColumn(modifier = Modifier.fillMaxSize()) {
-            item { UserInfoSection(student = student) }
             item {
-                Text(
-                    text = "Email: $email",
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.secondary
+                // Foto, nombre, carrera, biografia y correo centrados
+                UserInfoSection(
+                    student = student,
+                    email = email
                 )
             }
-            item { StatsSection(student = student) }
+            item { 
+                StatsSection(
+                    student = student,
+                    followersCount = followersCount,
+                    followingCount = followingCount,
+                    reviewsCount = reviewsCount,
+                    onFollowersClick = onFollowersClick,
+                    onFollowingClick = onFollowingClick
+                ) 
+            }
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    ButtonWithIcon(
+                    // Botones tonales lado a lado, estilo Threads
+                    ProfileActionButton(
                         text = stringResource(R.string.editar_perfil),
                         icon = Icons.Outlined.Edit,
                         onClick = onEditProfileClick,
-                        borderColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
+                        modifier = Modifier.weight(1f)
                     )
-                    ButtonWithIcon(
+                    ProfileActionButton(
                         text = stringResource(R.string.cerrar_sesion),
                         icon = Icons.AutoMirrored.Filled.Logout,
                         onClick = onLogoutClick,
-                        borderColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.secondary,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
-            item { RatingChartSection() }
+            item { RatingChartSection(receivedReviews = receivedReviews) }
             item {
                 ProfileTabs(
                     selectedTab = selectedTab,
                     onTabSelected = onTabSelected
                 )
             }
-            items(reviews) { review ->
-                ReviewItem(
-                    review = review,
-                    onClick = { onReviewClick(review.id) }
-                )
+            if (reviews.isEmpty()) {
+                item {
+                    Text(
+                        text = if (selectedTab == ProfileTab.RECEIVED) stringResource(R.string.no_has_recibido_resenas_aun) else stringResource(
+                            R.string.no_has_escrito_resenas_aun
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                items(reviews.size) { index ->
+                    ReviewItem(
+                        review = reviews[index],
+                        isWrittenTab = selectedTab == ProfileTab.WRITTEN,
+                        onClick = { onReviewClick(reviews[index].id) },
+                        onEditClick = { onEditReviewClick(reviews[index].id) },
+                        onDeleteClick = { onDeleteReviewClick(reviews[index].id) },
+                        onStudentClick = onStudentClick
+                    )
+                }
             }
         }
     }
@@ -119,6 +150,9 @@ fun BodyProfilePreview() {
                 email = "user@example.com",
                 reviews = localReviewsProvider.getReviewsForStudent(student.id),
                 selectedTab = selectedTab,
+                followersCount = 2,
+                followingCount = 2,
+                reviewsCount = 5,
                 onTabSelected = { selectedTab = it },
                 onBackClick = {},
                 onEditProfileClick = {},
@@ -138,39 +172,90 @@ fun ProfileScreen(
     onBackClick: () -> Unit,
     onEditProfileClick: () -> Unit,
     onReviewClick: (String) -> Unit,
+    onEditReviewClick: (String) -> Unit,
+    onStudentClick: (String) -> Unit,
+    onFollowersClick: (String) -> Unit = {},
+    onFollowingClick: (String) -> Unit = {},
     logoutButtonPressed: () -> Unit,
-    modifier: Modifier = Modifier,
-    profileViewModel: ProfileViewModel
+    profileViewModel: ProfileViewModel,
+    modifier: Modifier = Modifier
 ) {
     val state by profileViewModel.uiState.collectAsState()
+    LaunchedEffect(Unit) {
+        profileViewModel.loadProfile()
+    }
 
-    if (state.student == null) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            if (state.isLoading) {
+    // Cuando el backend confirma que se elimino una resena, se recarga el perfil para que la
+    // lista y los contadores queden igual que en el servidor, sin salir de la pantalla.
+    LaunchedEffect(state.reviewDeleted) {
+        if (state.reviewDeleted) {
+            profileViewModel.loadProfile()
+            profileViewModel.onReviewDeletedHandled()
+        }
+    }
+
+    val context = LocalContext.current
+    LaunchedEffect(state.deleteErrorMessage) {
+        state.deleteErrorMessage?.let { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            profileViewModel.onDeleteErrorShown()
+        }
+    }
+
+    val userProfile = state.userProfile
+    when {
+        state.isLoading && userProfile == null -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
                 CircularProgressIndicator()
-            } else {
-                Text(text = "Usuario no encontrado")
             }
         }
-    } else {
-        BodyProfile(
-            student = state.student!!,
-            email = state.email,
-            reviews = state.reviews,
-            selectedTab = state.selectedTab,
-            onTabSelected = { profileViewModel.onTabSelected(it) },
-            onBackClick = onBackClick,
-            onEditProfileClick = onEditProfileClick,
-            onReviewClick = onReviewClick,
-            onLogoutClick = {
-                profileViewModel.logout()
-                logoutButtonPressed()
-            },
-            modifier = modifier
-        )
+        userProfile == null -> {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = state.errorMessage ?: "Usuario no encontrado",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        else -> {
+            val student = userProfile.student
+            val reviews = if (state.selectedTab == ProfileTab.RECEIVED) userProfile.receivedReviews else userProfile.createdReviews
+
+            BodyProfile(
+                student = student,
+                email = state.email ?: "",
+                reviews = reviews,
+                receivedReviews = userProfile.receivedReviews,
+                selectedTab = state.selectedTab,
+                followersCount = state.followersCount,
+                followingCount = state.followingCount,
+                reviewsCount = state.reviewsCount,
+                onTabSelected = { profileViewModel.onTabSelected(it) },
+                onBackClick = onBackClick,
+                onEditProfileClick = onEditProfileClick,
+                onReviewClick = onReviewClick,
+                onEditReviewClick = onEditReviewClick,
+                onDeleteReviewClick = { profileViewModel.deleteReview(it) },
+                onStudentClick = onStudentClick,
+                onFollowersClick = { onFollowersClick(student.id) },
+                onFollowingClick = { onFollowingClick(student.id) },
+                onLogoutClick = {
+                    profileViewModel.logout()
+                    logoutButtonPressed()
+                },
+                modifier = modifier
+            )
+        }
     }
 }
 
@@ -184,6 +269,8 @@ fun FullProfileScreenPreview() {
                 onBackClick = {},
                 onEditProfileClick = {},
                 onReviewClick = {},
+                onEditReviewClick = {},
+                onStudentClick = {},
                 logoutButtonPressed = {},
                 profileViewModel = viewModel()
             )

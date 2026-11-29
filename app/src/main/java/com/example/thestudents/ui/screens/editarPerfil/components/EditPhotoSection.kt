@@ -1,5 +1,8 @@
 package com.example.thestudents.ui.screens.editarPerfil.components
 
+import androidx.compose.ui.text.font.FontWeight
+import com.example.thestudents.ui.theme.extended
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -34,7 +37,7 @@ import com.example.thestudents.ui.utils.ProfileIcon
 @Composable
 fun EditPhotoSection(
     initials: String,
-    profileImageRes: Int?,
+    profileImage: String?,
     onEditClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -51,11 +54,16 @@ fun EditPhotoSection(
         ) {
             ProfileIcon(
                 initials = initials,
-                profileImage = profileImageRes,
+                profileImage = profileImage,
                 backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 contentColor = MaterialTheme.colorScheme.primary,
                 fontSize = 36.sp,
-                modifier = Modifier.fillMaxSize()
+                // Aro dorado alrededor de la foto
+                modifier = Modifier
+                    .fillMaxSize()
+                    .border(2.dp, MaterialTheme.extended.rating, CircleShape)
+                    .padding(4.dp)
+                    .clip(CircleShape)
             )
             
             Box(
@@ -80,7 +88,9 @@ fun EditPhotoSection(
         Text(
             text = stringResource(R.string.cambiar_foto),
             fontSize = 13.sp,
-            color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.tertiary,
+            modifier = Modifier.clickable { onEditClick() }
         )
     }
 }
@@ -93,7 +103,7 @@ fun EditPhotoSectionPreview() {
             val student = localStudentProvider.currentUser
             EditPhotoSection(
                 initials = student.initials,
-                profileImageRes = student.profileImage,
+                profileImage = student.profileImage,
                 onEditClick = {}
             )
         }

@@ -8,8 +8,13 @@ data class Review(
     val periodReviewed: String,
     val content: String,
     val time: String,
-    val likes: Int,
+    val likesCount: Int,
     val disLikes: Int,
     val rating: String?,
-    val comments: List<Comment>
+    val comments: List<Comment>,
+    val commentsCount: Int = 0, // contador guardado en la reseña (para Home, donde no se cargan los comentarios)
+    val isLiked: Boolean = false,
+    val isDisliked: Boolean = false,
+    val latitude: Double? = null,
+    val longitude: Double? = null
 )

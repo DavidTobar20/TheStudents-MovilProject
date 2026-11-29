@@ -1,25 +1,28 @@
 package com.example.thestudents.ui.screens.profile
 
 import androidx.lifecycle.ViewModel
-import com.example.thestudents.data.local.localReviewsProvider
-import com.example.thestudents.data.local.localStudentProvider
+import androidx.lifecycle.viewModelScope
+import com.example.thestudents.data.UserProfile
 import com.example.thestudents.data.repository.AuthRepository
+import com.example.thestudents.data.repository.ReviewRepository
+import com.example.thestudents.data.repository.UserRepository
 import com.example.thestudents.ui.screens.profile.components.ProfileTab
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val userRepository: UserRepository,
+    private val reviewRepository: ReviewRepository
 ): ViewModel() {
 
-    private val _uiState = MutableStateFlow(ProfileState(
-        email = authRepository.currentUser?.email ?: ""
-    ))
+    private val _uiState = MutableStateFlow(ProfileState())
     val uiState: StateFlow<ProfileState> = _uiState.asStateFlow()
 
     init {
@@ -27,15 +30,53 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun loadProfile() {
-        _uiState.update { it.copy(isLoading = true) }
-        val student = localStudentProvider.currentUser
-        val reviews = localReviewsProvider.getReviewsForStudent(student.id)
-        _uiState.update {
-            it.copy(
-                student = student,
-                reviews = reviews,
-                isLoading = false
-            )
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        viewModelScope.launch {
+            val currentUserId = authRepository.currentUser?.uid ?: ""
+
+            val result = userRepository.getUserProfile(currentUserId)
+
+            val currentEmail = authRepository.currentUser?.email ?: ""
+
+            if (result.isSuccess) {
+                val profile = result.getOrNull()
+
+                val authPhoto = authRepository.currentUser?.photoUrl?.toString()
+
+                var updatedProfile = if (authPhoto != null){
+                    profile?.let {
+                        it.copy(student = it.student.copy(profileImage = authPhoto))
+                    }
+                } else {
+                    profile
+                }
+
+                // Contadores reales que guarda la transaccion de follow en Firestore
+                val followers = profile?.student?.followersCount ?: 0
+                val following = profile?.student?.followingCount ?: 0
+                val totalReviews = (profile?.receivedReviews?.size ?: 0) + (profile?.createdReviews?.size ?: 0)
+
+                _uiState.update {
+                    it.copy(
+                        userProfile = updatedProfile,
+                        email = currentEmail,
+                        followersCount = followers,
+                        followingCount = following,
+                        reviewsCount = totalReviews,
+                        isLoading = false,
+                        errorMessage = null
+                    )
+                }
+            } else {
+                val error = result.exceptionOrNull()
+                _uiState.update {
+                    it.copy(
+                        email = currentEmail,
+                        isLoading = false,
+                        errorMessage = error?.message ?: "Error al cargar el perfil"
+                    )
+                }
+            }
         }
     }
 
@@ -44,6 +85,53 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun onTabSelected(tab: ProfileTab) {
-        _uiState.update { it.copy(selectedTab = tab) }
+        _uiState.update { state ->
+            state.copy(selectedTab = tab)
+        }
     }
+
+    fun deleteReview(reviewId: String) {
+        val previousProfile = _uiState.value.userProfile ?: return
+        val previousCount = _uiState.value.reviewsCount
+
+        // Se quita de la lista de una vez, sin esperar al servidor, para que desaparezca al instante.
+        val updatedCreated = previousProfile.createdReviews.filter { it.id != reviewId }
+        val updatedReceived = previousProfile.receivedReviews.filter { it.id != reviewId }
+        _uiState.update {
+            it.copy(
+                userProfile = previousProfile.copy(
+                    createdReviews = updatedCreated,
+                    receivedReviews = updatedReceived
+                ),
+                reviewsCount = updatedCreated.size + updatedReceived.size,
+                deleteErrorMessage = null
+            )
+        }
+
+        viewModelScope.launch {
+            val result = reviewRepository.deleteReview(reviewId)
+            if (result.isSuccess) {
+                _uiState.update { it.copy(reviewDeleted = true) }
+            } else {
+                // Si el backend no la borro, se vuelve a mostrar.
+                _uiState.update {
+                    it.copy(
+                        userProfile = previousProfile,
+                        reviewsCount = previousCount,
+                        deleteErrorMessage = result.exceptionOrNull()?.message
+                            ?: "No se pudo eliminar la reseña"
+                    )
+                }
+            }
+        }
+    }
+
+    fun onReviewDeletedHandled() {
+        _uiState.update { it.copy(reviewDeleted = false) }
+    }
+
+    fun onDeleteErrorShown() {
+        _uiState.update { it.copy(deleteErrorMessage = null) }
+    }
+
 }

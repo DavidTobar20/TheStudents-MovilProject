@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -22,30 +23,57 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.SubcomposeAsyncImage
+import coil.request.ImageRequest
 import com.example.thestudents.R
 import com.example.thestudents.ui.theme.TheStudentsTheme
 
 @Composable
 fun ProfileIcon(
     initials: String,
-    profileImage: Int?,
-    modifier: Modifier = Modifier,
+    profileImage: String?,
     backgroundColor: Color,
     contentColor: Color,
-    fontSize: TextUnit
+    fontSize: TextUnit,
+    modifier: Modifier = Modifier,
+
 ) {
     Box(
         modifier = modifier
             .clip(CircleShape)
             .background(backgroundColor),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
-        if (profileImage != null) {
-            Image(
-                painter = painterResource(id = profileImage),
+        if (!profileImage.isNullOrEmpty()) {
+            SubcomposeAsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(profileImage)
+                    .crossfade(true)
+                    .build(),
                 contentDescription = stringResource(R.string.imagen_de_perfil),
+                loading = {
+                    Image(
+                        painter = painterResource(id = R.drawable.imagen_cargando),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                },
+                error = {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = initials,
+                            fontSize = fontSize,
+                            fontWeight = FontWeight.Bold,
+                            color = contentColor
+                        )
+                    }
+                },
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
+                contentScale = ContentScale.Crop,
             )
         } else {
             Text(
@@ -58,6 +86,9 @@ fun ProfileIcon(
     }
 }
 
+/**
+ * Preview for [ProfileIcon] configured for contenido screens.
+ */
 @Preview(showBackground = true)
 @Composable
 fun ProfileIconPreviewReviewScreen() {
@@ -75,6 +106,9 @@ fun ProfileIconPreviewReviewScreen() {
     }
 }
 
+/**
+ * Preview for [ProfileIcon] configured with larger sizing for info/detail screens.
+ */
 @Preview(showBackground = true)
 @Composable
 fun ProfileIconPreviewInfo() {

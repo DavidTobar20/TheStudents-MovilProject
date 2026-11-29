@@ -1,5 +1,6 @@
 package com.example.thestudents.ui.screens.notifications.components
 
+import com.example.thestudents.ui.components.luxuryCard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -28,10 +29,11 @@ fun NotificationItem(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp, horizontal = 16.dp),
+            .padding(vertical = 6.dp, horizontal = 16.dp)
+            .luxuryCard(RoundedCornerShape(20.dp)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(16.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        shape = RoundedCornerShape(20.dp)
     ) {
         Row(
             modifier = Modifier
@@ -40,7 +42,7 @@ fun NotificationItem(
             verticalAlignment = Alignment.Top
         ) {
             NotificationAvatar(
-                initials = notification.userInitials,
+                student = notification.student,
                 type = notification.type,
                 onClick = onAvatarClick
             )
@@ -76,27 +78,36 @@ private fun NotificationContentSwitcher(
 ) {
     when (notification.type) {
         NotificationType.REVIEW -> ReviewNotificationContent(
-            userName = notification.userName,
+            userName = notification.student.name,
             subject = notification.subject ?: "",
             comment = notification.comment ?: "",
             rating = notification.rating ?: 0,
             onViewDetailClick = onViewDetailClick
         )
         NotificationType.LIKE -> LikeNotificationContent(
-            userName = notification.userName,
+            userName = notification.student.name,
             reviewOf = notification.reviewOf ?: ""
         )
+        NotificationType.FOLLOW -> FollowNotificationContent(
+            userName = notification.student.name
+        )
         NotificationType.FOLLOW_REQUEST -> FollowRequestContent(
-            userName = notification.userName,
+            userName = notification.student.name,
             onAcceptClick = onAcceptClick,
             onRejectClick = onRejectClick
         )
         NotificationType.COMMENT -> CommentNotificationContent(
-            userName = notification.userName,
+            userName = notification.student.name,
             subject = notification.subject ?: "",
             courseCode = notification.courseCode ?: "",
             snippet = notification.snippet ?: "",
             onViewDetailClick = onViewDetailClick
+        )
+        NotificationType.TEAM_INVITE -> TeamInviteNotificationContent(
+            userName = notification.student.name,
+            subject = notification.subject ?: "",
+            period = notification.period ?: "",
+            onViewProfileClick = onViewDetailClick
         )
     }
 }

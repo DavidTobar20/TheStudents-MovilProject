@@ -1,9 +1,12 @@
 package com.example.thestudents.ui.screens.studentDetail
 
-import com.example.thestudents.data.Review
-import com.example.thestudents.data.Student
+import com.example.thestudents.data.UserProfile
+import com.example.thestudents.ui.screens.profile.components.ProfileTab
 
 data class StudentDetailState(
-    val student: Student? = null,
-    val reviews: List<Review> = emptyList()
+    val userProfile: UserProfile? = null,
+    val selectedTab: ProfileTab = ProfileTab.RECEIVED,
+    val reviewsCount: Int = 0,
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
 )

@@ -1,5 +1,6 @@
 package com.example.thestudents.ui.screens.notifications
 
+import androidx.compose.material3.CircularProgressIndicator
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +12,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -36,15 +36,25 @@ import com.example.thestudents.ui.theme.TheStudentsTheme
 @Composable
 fun BodyNotifications(
     notifications: List<Notification>,
-    onAcceptClick: (Int) -> Unit,
-    onRejectClick: (Int) -> Unit,
+    onAcceptClick: (String) -> Unit,
+    onRejectClick: (String) -> Unit,
     onStudentClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onReviewClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    isLoading: Boolean = false
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         NotificationsTopBar()
 
-        if (notifications.isEmpty()) {
+        if (isLoading && notifications.isEmpty()) {
+            // Mientras llegan de Firestore se muestra el loader, no el mensaje de "no tienes notificaciones"
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else if (notifications.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -60,16 +70,19 @@ fun BodyNotifications(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(bottom = 16.dp)
             ) {
-                items(notifications, key = { it.id }) { notification ->
+                items(notifications, key = { it.id ?: "" }) { notification ->
                     NotificationItem(
                         notification = notification,
-                        onAcceptClick = { onAcceptClick(notification.id) },
-                        onRejectClick = { onRejectClick(notification.id) },
-                        onViewDetailClick = { 
-                            notification.studentId?.let { onStudentClick(it) }
+                        onAcceptClick = { onAcceptClick(notification.id.orEmpty()) },
+                        onRejectClick = { onRejectClick(notification.id.orEmpty()) },
+                        onViewDetailClick = {
+                            // Si la notificacion trae la reseña, se abre; si no, el perfil de quien la envio
+                            val reviewId = notification.reviewId
+                            if (reviewId != null) onReviewClick(reviewId)
+                            else onStudentClick(notification.student.id)
                         },
                         onAvatarClick = {
-                            notification.studentId?.let { onStudentClick(it) }
+                            onStudentClick(notification.student.id)
                         }
                     )
                 }
@@ -88,7 +101,8 @@ fun BodyNotificationsPreview() {
                 notifications = localNotificationProvider.allNotifications,
                 onAcceptClick = {},
                 onRejectClick = {},
-                onStudentClick = {}
+                onStudentClick = {},
+                onReviewClick = {}
             )
         }
     }
@@ -103,7 +117,8 @@ fun BodyNotificationsEmptyPreview() {
                 notifications = emptyList(),
                 onAcceptClick = {},
                 onRejectClick = {},
-                onStudentClick = {}
+                onStudentClick = {},
+                onReviewClick = {}
             )
         }
     }
@@ -118,13 +133,13 @@ fun BodyNotificationsEmptyPreview() {
 @Composable
 fun NotificationsScreen(
     modifier: Modifier = Modifier,
-    onAcceptClick: (Int) -> Unit = {},
-    onRejectClick: (Int) -> Unit = {},
+    onAcceptClick: (String) -> Unit = {},
+    onRejectClick: (String) -> Unit = {},
     onStudentClick: (String) -> Unit = {},
+    onReviewClick: (String) -> Unit = {},
     notificationsViewModel: NotificationsViewModel
 ) {
     val state by notificationsViewModel.uiState.collectAsState()
-
 
     BodyNotifications(
         notifications = state.notifications,
@@ -137,7 +152,9 @@ fun NotificationsScreen(
             onRejectClick(it)
         },
         onStudentClick = onStudentClick,
-        modifier = modifier
+        onReviewClick = onReviewClick,
+        modifier = modifier,
+        isLoading = state.isLoading
     )
 }
 

@@ -24,6 +24,7 @@
     <string name="calificado_en">te ha calificado en</string>
     <string name="le_dio_me_gusta">le dio \"Me Gusta\" a tu reseña sobre</string>
     <string name="solicitud_seguimiento">te envió una solicitud de seguimiento</string>
+    <string name="comenzo_a_seguirte">comenzó a seguirte</string>
     <string name="hace_tiempo">Hace %1$s</string>
     <string name="estrellas">%1$d estrellas</string>
     <string name="back">Back</string>
@@ -44,6 +45,7 @@
     <string name="explorar">Explorar</string>
     <string name="comentarios">COMENTARIOS (%1$d)</string>
     <string name="sin_notificaciones">No tienes notificaciones por ahora.</string>
+    <string name="sin_inscripciones">Aún no tienes materias inscritas. Cuando te inscribas en una, aquí aparecerán tus compañeros para que puedas reseñarlos.</string>
     <string name="repite_tu_contrase_a">Repite tu contraseña</string>
     <string name="confirma_tu_contrase_a">Confirma tu contraseña</string>
     <string name="crea_una_contrase_a_segura">Crea una contraseña segura</string>
@@ -70,6 +72,18 @@
     <!-- Pantalla para elegir a quien reseñar -->
     <string name="resenar_companeros">RESEÑAR COMPAÑERO</string>
     <string name="personas_con_quienes_has_compartido_clase">Personas con quienes has compartido clase</string>
+    <string name="inscribir_materia">Inscribir materia</string>
+    <string name="selecciona_materia_y_periodo">Selecciona la asignatura y el periodo académico:</string>
+    <string name="seleccionar_materia">Seleccionar materia</string>
+    <string name="periodo_label">Periodo</string>
+    <string name="seleccionar_periodo">Seleccionar periodo</string>
+    <string name="inscribir">Inscribir</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="sin_companeros_en_materia">Aún no hay otros compañeros inscritos en este curso.</string>
+    <string name="retirar_materia">Retirar</string>
+    <string name="confirmar_retiro_titulo">Retirar materia</string>
+    <string name="confirmar_retiro_mensaje">¿Estás seguro de que deseas retirar %1$s (%2$s)? Al hacerlo se darán de baja todas las reseñas que hayas hecho o recibido en esta materia.</string>
+    <string name="confirmar_retiro_boton">Retirar materia</string>
 
 
     <!-- Login y Registro -->
@@ -98,6 +112,14 @@
     <string name="terminos_de_servicio">Términos de Servicio</string>
     <string name="y_la">" y la "</string>
     <string name="politica_de_privacidad">Política de Privacidad</string>
+    <string name="nombre_usuario">Nombre de usuario</string>
+    <string name="ingresa_tu_nombre_usuario">Ingresa tu nombre de usuario (ej. juan.gil)</string>
+    <string name="programa_carrera">Carrera / Programa</string>
+    <string name="ingresa_tu_carrera">Ingresa tu carrera o programa académico</string>
+    <string name="semestre">Semestre</string>
+    <string name="ingresa_tu_semestre">Ingresa tu semestre actual (ej. 5)</string>
+    <string name="biografia">Biografía</string>
+    <string name="cuentanos_sobre_ti">Cuéntanos un poco sobre ti</string>
 
     <!-- Comentarios a reseñas -->
     <string name="escribe_un_comentario" tools:ignore="TypographyEllipsis">Escribe un comentario...</string>
@@ -114,11 +136,12 @@
     <string name="siguiendo_mayuscula">SIGUIENDO</string>
     <string name="editar_perfil">Editar perfil</string>
     <string name="cerrar_sesion">Cerrar Sesión</string>
+    <string name="no_has_recibido_resenas_aun">No has recibido reseñas aún</string>
+    <string name="no_has_escrito_resenas_aun">No has escrito reseñas aún</string>
 
 
     <!-- Edición Perfil -->
     <string name="editar_perfil_mayuscula">EDITAR PERFIL</string>
-    <string name="semestre_numero">Semestre %1$d</string>
     <string name="contador_caracteres">%1$d/%2$d</string>
 
     <!-- Notificaciones -->
@@ -129,31 +152,137 @@
     <string name="home_screen">Home Screen</string>
     <string name="resenas_recientes">RESEÑAS RECIENTES</string>
     <string name="materia">Materia</string>
+    <string name="todos">Todos</string>
+    <string name="seguidos">Seguidos</string>
+    <string name="no_hay_resenas_disponibles">No hay reseñas disponibles por ahora.</string>
 
     <!-- Escribir Reseña -->
     <string name="publicar_resena">PUBLICAR RESEÑA</string>
-    <string name="publicar_de_forma_anonima">Publicar de forma anónima</string>
     <string name="resena_mayuscula">RESEÑA</string>
     <string name="calificacion_opcional">CALIFICACIÓN (OPCIONAL)</string>
-    <string name="tu_nombre_no_aparecer_en_la_resena">Tu nombre no aparecerá en la reseña</string>
     <string name="nueva_resena">Nueva Reseña</string>
+    <string name="actualizar_resena">Actualizar Reseña</string>
+    <string name="actualizar_resena_mayuscula">ACTUALIZAR RESEÑA</string>
 
     <!-- Inicio (Continuación) -->
     <string name="aun_no_hay_resenas_de_las_personas_que_sigues_comienza_a_explorar_para_seguir_a_tus_companeros">Aún no hay reseñas de las personas que sigues. ¡Comienza a explorar para seguir a tus compañeros!</string>
 
     <!-- Components -->
     <string name="reseno_a">"reseñó a "</string>
+    <string name="resena_para">RESEÑA PARA</string>
+    <string name="calificaciones_recibidas">Calificaciones recibidas</string>
+    <string name="periodo_x">Periodo %1$s</string>
 
     <!-- Perfil otro estudiante -->
     <string name="seguir">Seguir</string>
+    <string name="dejar_de_seguir">Dejar de seguir</string>
     <string name="estudiante_no_encontrado">Estudiante no encontrado</string>
+    <string name="resena_no_encontrada">Reseña no encontrada</string>
+    <string name="no_tiene_recibidas_resenas_aun">No tiene reseñas recibidas aún</string>
+    <string name="no_tiene_escritas_resenas_aun">No tiene reseñas escritas aún</string>
+
+    <!-- Mapa de reseñas -->
+    <string name="mapa_resenas_mayuscula">MAPA DE RESEÑAS</string>
+    <string name="ver_mapa_resenas">Ver mapa de reseñas</string>
+    <string name="ultimas_24_horas">Últimas 24 horas</string>
+    <string name="buscar_direccion_mapa" tools:ignore="TypographyEllipsis">Buscar lugar o dirección en Bogotá...</string>
+    <string name="sin_resenas_mapa_24h">No hay reseñas con ubicación publicadas en las últimas 24 horas.</string>
+    <string name="ubicacion_adjunta_mapa">Tu ubicación actual se incluirá en el mapa de reseñas</string>
+    <string name="permiso_ubicacion_requerido">Activa el permiso de ubicación para ver tu posición en el mapa</string>
+    <string name="solicitar_permiso">Permitir</string>
+    <string name="mi_ubicacion">Mi ubicación</string>
+    <string name="cerrar">Cerrar</string>
 
     <plurals name="programa_y_resenas">
         <item quantity="one">%1$s · %2$d reseña</item>
         <item quantity="other">%1$s · %2$d reseñas</item>
     </plurals>
+    <plurals name="seguidores_label">
+        <item quantity="one">seguidor</item>
+        <item quantity="other">seguidores</item>
+    </plurals>
+    <plurals name="resenas_label">
+        <item quantity="one">reseña</item>
+        <item quantity="other">reseñas</item>
+    </plurals>
+    <plurals name="comentarios_total">
+        <item quantity="one">%d comentario</item>
+        <item quantity="other">%d comentarios</item>
+    </plurals>
+    <plurals name="resenas_count">
+        <item quantity="one">%1$d reseña</item>
+        <item quantity="other">%1$d reseñas</item>
+    </plurals>
     <plurals name="comentario_con_estrellas">
         <item quantity="one">. \"%1$s\" (con %2$d estrella)</item>
         <item quantity="other">. \"%1$s\" (con %2$d estrellas)</item>
+    </plurals>
+    <string name="resenas_en_esta_ubicacion">Reseñas en esta ubicación</string>
+    <!-- Arma tu equipo (recomendador de compañeros) -->
+    <string name="arma_tu_equipo_cta">Arma tu equipo ideal</string>
+    <string name="arma_tu_equipo_titulo">ARMA TU EQUIPO</string>
+    <string name="arma_tu_equipo_intro">Estos estudiantes también marcaron que verán esta materia. Los ordenamos según sus reseñas y tu experiencia con ellos.</string>
+    <string name="como_calculamos_match">¿Cómo calculamos el match?</string>
+    <string name="analizando_resenas">Analizando las reseñas de tus compañeros…</string>
+    <string name="sin_companeros_para_equipo">Por ahora nadie más ha marcado que verá esta materia. Ya quedaste visible: cuando otros la marquen, te encontrarán y podrás volver a revisar aquí.</string>
+    <string name="reintentar">Reintentar</string>
+    <string name="tu_equipo_sugerido">Tu equipo sugerido</string>
+    <string name="compatibilidad_equipo">Compatibilidad del equipo</string>
+    <string name="integrantes_contandote">Integrantes (contándote)</string>
+    <string name="quitar_integrante">Quitar un integrante</string>
+    <string name="agregar_integrante">Agregar un integrante</string>
+    <string name="tu">Tú</string>
+    <string name="restablecer_sugerencia">Restablecer sugerencia</string>
+    <string name="enviar_invitacion_equipo">Enviar invitación al equipo</string>
+    <string name="selecciona_companeros">Elige al menos un compañero para invitar</string>
+    <string name="companeros_recomendados">Compañeros recomendados</string>
+    <string name="agregar_al_equipo">Agregar</string>
+    <string name="en_equipo">En el equipo</string>
+    <string name="equipo_completo">Equipo completo</string>
+    <string name="tier_ideal">Match ideal</string>
+    <string name="tier_bueno">Buen match</string>
+    <string name="tier_por_conocer">Por conocer</string>
+    <string name="tier_riesgo">Con cuidado</string>
+    <string name="match_razon_trabajaron_bien">Ya trabajaron juntos (le diste ★ %1$s)</string>
+    <string name="match_razon_trabajaron_mal">Mala experiencia previa (le diste ★ %1$s)</string>
+    <string name="match_razon_te_califico">Te calificó con ★ %1$s</string>
+    <string name="match_razon_lo_sigues">Lo sigues</string>
+    <string name="match_razon_pocas_resenas">Pocas reseñas aún</string>
+    <string name="match_razon_resenas_bajas">Reseñas bajas de otros compañeros</string>
+    <string name="como_funciona_titulo">¿Cómo funciona el match?</string>
+    <string name="como_funciona_texto" formatted="false">Calculamos un puntaje de 0 a 100 para cada compañero:\n\n• 55 % Reputación: promedio de estrellas que ha recibido, ajustado para que pocas reseñas no pesen igual que muchas. Las reseñas de esta misma materia valen más.\n• 15 % Confianza: cuántas reseñas lo respaldan.\n• 20 % Afinidad: cómo se calificaron entre ustedes si ya trabajaron juntos.\n• 10 % Social: si lo sigues y cuántas materias han visto juntos.\n\nSolo te recomendamos estudiantes que también marcaron que verán la materia.\n\nSi tuviste una mala experiencia con alguien o tiene reseñas muy bajas, lo marcamos como “Con cuidado” y no lo sugerimos automáticamente.</string>
+    <string name="entendido">Entendido</string>
+    <string name="te_invito_a_su_equipo">te invitó a su equipo de</string>
+    <string name="ver_perfil_companero">Ver perfil</string>
+    <string name="arma_tu_equipo_semestre">Arma tu equipo para %1$s</string>
+    <string name="semestre_x">Semestre %1$s</string>
+    <string name="elige_materia_proxima">¿Qué materia vas a ver?</string>
+    <string name="elige_materia_proxima_desc">Elige una materia del próximo semestre y te recomendamos con quién trabajar según las reseñas.</string>
+    <string name="sin_materias_disponibles">No hay materias del catálogo que aún no hayas visto.</string>
+    <string name="buscar_equipo">Buscar equipo</string>
+    <string name="buscar_equipo_aviso">Quedarás visible para otros estudiantes que busquen equipo en esa materia.</string>
+    <string name="mis_busquedas">Ya buscas equipo en</string>
+    <string name="dejar_de_buscar">Dejar de buscar equipo</string>
+    <string name="cambiar_materia">Cambiar materia</string>
+    <string name="seccion_buscan_equipo">También verán esta materia</string>
+    <plurals name="match_razon_reputacion">
+        <item quantity="one">★ %1$s · %2$d reseña</item>
+        <item quantity="other">★ %1$s · %2$d reseñas</item>
+    </plurals>
+    <plurals name="match_razon_materia">
+        <item quantity="one">★ %1$s en esta materia</item>
+        <item quantity="other">★ %1$s en esta materia (%2$d reseñas)</item>
+    </plurals>
+    <plurals name="match_razon_materias_compartidas">
+        <item quantity="one">Ya vieron %1$d materia juntos</item>
+        <item quantity="other">Ya vieron %1$d materias juntos</item>
+    </plurals>
+    <plurals name="integrantes_seleccionados">
+        <item quantity="one">%1$d de %2$d compañero elegido</item>
+        <item quantity="other">%1$d de %2$d compañeros elegidos</item>
+    </plurals>
+    <plurals name="invitaciones_enviadas">
+        <item quantity="one">¡Listo! Se envió %1$d invitación. Tu compañero la verá en sus notificaciones.</item>
+        <item quantity="other">¡Listo! Se enviaron %1$d invitaciones. Tus compañeros las verán en sus notificaciones.</item>
     </plurals>
 </resources>

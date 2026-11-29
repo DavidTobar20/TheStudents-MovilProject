@@ -1,16 +1,21 @@
 package com.example.thestudents.ui.screens.notifications.components
 
+import com.example.thestudents.ui.components.RatingPill
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
@@ -27,27 +32,47 @@ fun ReviewNotificationContent(
     onViewDetailClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier) {
-        Text(buildAnnotatedString {
-            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                append(userName)
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.Top
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(buildAnnotatedString {
+                withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                    append(userName)
+                }
+                append(" ")
+                append(stringResource(R.string.calificado_en))
+                append(" ")
+                withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
+                    append(subject)
+                }
+            }, style = MaterialTheme.typography.bodyMedium)
+
+            if (comment.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "\"$comment\"",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontStyle = FontStyle.Italic,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            append(" ")
-            append(stringResource(R.string.calificado_en))
-            append(" ")
-            withStyle(style = SpanStyle(fontWeight = FontWeight.Bold)) {
-                append(subject)
+
+            TextButton(onClick = onViewDetailClick, contentPadding = PaddingValues(0.dp)) {
+                Text(
+                    text = stringResource(R.string.ver_resena_completa),
+                    color = MaterialTheme.colorScheme.secondary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold
+                )
             }
-            append(pluralStringResource(R.plurals.comentario_con_estrellas, rating, comment, rating))
-        }, style = MaterialTheme.typography.bodyMedium)
-        
-        TextButton(onClick = onViewDetailClick, contentPadding = PaddingValues(0.dp)) {
-            Text(
-                text = stringResource(R.string.ver_resena_completa),
-                color = MaterialTheme.colorScheme.secondary,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold
-            )
+        }
+
+        // Calificación en un círculo reutilizable
+        // Misma pildora "★ 5" de la tarjeta de reseña
+        if (rating > 0) {
+            RatingPill(rating = rating.toString())
         }
     }
 }
